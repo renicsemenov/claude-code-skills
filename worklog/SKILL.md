@@ -82,6 +82,11 @@ your context. **worklog = manager · scripts/skills = tools · the data folders 
   (PR review, quick fix) as a dated short-story so it doesn't read as zero.
 - `prepare-time-log.js --jira … --hours … --date …` — a cred-free Jira worklog **DRAFT**; the **write stays in
   this skill** via the connected Atlassian MCP after a read-existing-worklogs double-log check + confirm.
+- `company-view.js [data.json] [--html [out]] [--json]` — "How the company sees my tracked time": renders a
+  day-by-day tracked-time picture (Jira worklog = the company's view, git-cross-checked) + the reads-as-zero
+  shadows, from ONE data file, as **terminal tables** (default) or the **tabbed web page** (`--html` → publish
+  via the Artifact tool). The skill gathers the data file from the Atlassian MCP first (COMPANY-VIEW move);
+  the script only renders (cred-free). Default data file: `~/.claude/worklog/company-view.json`.
 
 **Report mechanics** — the `coverage-research-report` skill (`~/.claude/skills/coverage-research-report/`):
 - `read-tracks.js <report> [--jira K]` — a project's authoritative tracks roll-up (the worklog daily read).
@@ -258,6 +263,31 @@ your configured `report_sources` · the ledger**, so a blind run could gather fa
    `/worklog report October` → period given, ask only the source (Full default). Bare `/worklog report` →
    ask the source, **then** the period. Identity stays **personal** (`~/.claude/worklog.config.json`) — no
    team-member discovery.
+
+**COMPANY-VIEW** ("how the company sees my tracked time / show my timesheet / day-by-day tracked time / my
+proof-of-time page"). The **deliverable** twin of REPORT: a **day-by-day** tracked-time picture rendered two
+ways off ONE data file — **terminal tables** (chat) and a **tabbed web page** (Artifact). Where REPORT is the
+tracked-vs-shadows narrative, COMPANY-VIEW is the concrete calendar a manager would see, every day flagged.
+Read-only; no Jira writes (backfill is proposed, logged only via WRAP/prepare-time-log on a "go").
+
+1. **Resolve the period** (ask if not given; default current month, or a named range like "Sep + Oct").
+2. **Gather the data file** — this is the skill's job (scripts hold no creds). Query
+   `worklogAuthor = currentUser() AND worklogDate >= <from> AND worklogDate <= <to>` via the Atlassian MCP,
+   then `getJiraIssue {fields:["worklog"]}` per ticket; keep only entries by the config `jira_account_id` in
+   range. **Cross-check each day against git** (`git log --author=<git_author_email> --since --until` over
+   `repo_roots`) so a worked-but-short day is flagged, not hidden. Optionally gather the **shadows** (git
+   commit counts, `gh` PRs authored + reviewed, research/audit docs) for the second tab. **Recompute weekdays
+   from the calendar** — don't trust an LLM's day-of-week. Write it all to
+   `~/.claude/worklog/company-view.json` in the schema `company-view.js` reads (months[].rows[] with
+   `{date, wd, hours, tickets|where, flag, note}`, where `flag ∈ full|partial|gap|under|off|hole|open`; plus
+   `shadows`, `backfill`, `openQuestions`, `reportLinks`). Build each `reportLinks` URL with
+   `worklog-report-link.py`.
+   - **Caveat to honour:** `getJiraIssue`'s worklog field caps at 20 (no pagination) — a shared umbrella
+     ticket with >20 worklogs will under-report. Mark that month `complete:false` + a `note`, and point the
+     user at the deep link (the company's report app has no cap) rather than assert a wrong total.
+3. **Render** — `node scripts/company-view.js` for the terminal tables (paste into chat), and
+   `node scripts/company-view.js --html <out>` → **publish via the Artifact tool** (same URL on re-render).
+   Re-running after a data edit (a confirmed day-off, a resolved question) just re-renders both.
 
 ## The report table (wrap · overview · retro share this shape)
 
