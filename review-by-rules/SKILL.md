@@ -38,8 +38,11 @@ exploratory reads. The non-negotiables below hold in **both** modes.
 
 ## Flow
 
-1. **Identify the PR(s) and platform.** GitHub → `gh`; Bitbucket → the own-auth recipe. Get base branch, head,
-   draft state, existing reviews, and whether a PR is **stacked** (its base is another open PR, not `main`).
+1. **Identify the PR(s) and platform.** GitHub → `gh`; Bitbucket → the own-auth recipe. A bare number
+   (`172 github`) names the platform, **not the repo** — and the same `#N` exists in many repos. If the request
+   does not make the repo unambiguous, **ASK the user which repo** (AskUserQuestion) — do **not** default to the
+   current directory's repo and do **not** guess. No clean answer ⇒ ask. Once the repo is fixed: get base branch,
+   head, draft state, existing reviews, and whether a PR is **stacked** (its base is another open PR, not `main`).
 2. **Resolve the layered rules** for the repo → [references/rules-resolution.md](references/rules-resolution.md).
    Global + project `.claude/rules/` + linked (a central rule registry's repo→rules lookup, if your org has
    one, plus `rule://` pointers). Produce one rule set.

@@ -115,7 +115,8 @@ const tallyIn = (text, marker) => {
     : new RegExp(marker.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
   return (text.match(re) || []).length;
 };
-const statScope = (from) => !from ? bodyForStats : (mode === 'folder' ? globMd(path.join(projectDir, from)) : pickSection(from));
+// `from` may be one section or a list (tally across several view folders)
+const statScope = (from) => !from ? bodyForStats : [].concat(from).map((f) => (mode === 'folder' ? globMd(path.join(projectDir, f)) : pickSection(f))).join('\n\n');
 const stats = (cfg.stats || []).map((s) => ({ ...s, value: typeof s.value === 'string' && s.value.startsWith('auto:') ? tallyIn(statScope(s.from), s.value.slice(5)) : s.value }));
 
 // ---- tracks[] — folder: plan/tracks.json else config.tracks ---------------
@@ -141,7 +142,9 @@ function sectionMd(tab) { return mode === 'folder' && tab.section ? globMd(path.
 function viewHtml(tab, v) {
   const lead = v.lead ? `<p class="schema-lead">${v.lead}</p>` : '';
   if (v.oracleFile) return lead + codeBlock(resolveRef(tab, v.oracleFile));
-  if (v.file) return lead + (/\.(md|markdown)$/.test(v.file) ? `<div class="md">${md2html(readSafe(resolveRef(tab, v.file)))}</div>` : codeBlock(resolveRef(tab, v.file)));
+  // v.linkBase: where a view file's relative ./links point once rendered outside its repo (e.g. a GitHub tree URL).
+  const rebase = (md) => v.linkBase ? md.replace(/\]\(\.\//g, '](' + v.linkBase.replace(/\/?$/, '/')) : md;
+  if (v.file) return lead + (/\.(md|markdown)$/.test(v.file) ? `<div class="md">${md2html(rebase(stripFm(readSafe(resolveRef(tab, v.file)))))}</div>` : codeBlock(resolveRef(tab, v.file)));
   if (v.section) return lead + `<div class="md">${md2html(globMd(path.join(projectDir, v.section)))}</div>`;
   return lead;
 }
