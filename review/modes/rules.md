@@ -1,9 +1,4 @@
----
-name: review-by-rules
-description: Review a pull request / MR / diff against layered rules — global (security, DRY, KISS, reuse, no-hardcode) + the project's own .claude/rules + whatever the repo links to (a central rule-registry's common-rule floor, if your org has one, plus rule:// pointers). Scales to the task: a single lightweight reviewer for a quick look, or reviewer + a FRESH independent judger for a real gate. Proves every red is PR-introduced vs pre-existing, and drafts a verdict it never posts or merges without an explicit go. Use when asked to review / check / judge a PR, MR or diff on GitHub or Bitbucket against the project's or global rules, or "review PR #N", "check this against our rules".
----
-
-# review-by-rules
+# Mode: rules — PR / MR / diff against layered rules
 
 Review a change the way we actually do it: against the **layered** rule set that governs *this* repo, with an
 **independent judge** that must prove its reds, and a **draft-and-hold** posture that never posts or merges on
@@ -43,7 +38,7 @@ exploratory reads. The non-negotiables below hold in **both** modes.
    does not make the repo unambiguous, **ASK the user which repo** (AskUserQuestion) — do **not** default to the
    current directory's repo and do **not** guess. No clean answer ⇒ ask. Once the repo is fixed: get base branch,
    head, draft state, existing reviews, and whether a PR is **stacked** (its base is another open PR, not `main`).
-2. **Resolve the layered rules** for the repo → [references/rules-resolution.md](references/rules-resolution.md).
+2. **Resolve the layered rules** for the repo → [references/rules-resolution.md](../references/rules-resolution.md).
    Global + project `.claude/rules/` + linked (a central rule registry's repo→rules lookup, if your org has
    one, plus `rule://` pointers). Produce one rule set.
 3. **Pick the mode** — ASK the user (unless they already said which):
@@ -54,12 +49,12 @@ exploratory reads. The non-negotiables below hold in **both** modes.
      Default to this when PRs are stacked or the user wants to stay in the loop.
 4. **Review (per PR, its OWN delta).** For a stacked PR, diff against its base PR, not the combined blob
    (`git diff origin/<base>...origin/<head>`). The reviewer reads the full changed files, checks each layered
-   rule, runs `tsc`/lint, and scans the red-flag list → [references/judge-prompts.md](references/judge-prompts.md).
+   rule, runs `tsc`/lint, and scans the red-flag list → [references/judge-prompts.md](../references/judge-prompts.md).
 5. **Judge (per PR).** A fresh independent agent re-checks the reviewer's findings against the rules AND the
    code, kills any finding it can't substantiate, proves reds pre-existing-vs-introduced, and returns its own
    verdict. Reviewer + judge → one reconciled verdict.
 6. **Verdict + draft.** `APPROVE` / `APPROVE-WITH-NITS` / `BLOCK`, every claim cited `file:line`, nits split
-   blocking vs minor. Draft the review comment text. **Show it. Hold.** → [references/platforms.md](references/platforms.md)
+   blocking vs minor. Draft the review comment text. **Show it. Hold.** → [references/platforms.md](../references/platforms.md)
    for how to post once the user says go, and how to log the review time afterward.
 
 ## Mode & platform quick-ref
@@ -78,4 +73,4 @@ exploratory reads. The non-negotiables below hold in **both** modes.
 - If tsc/lint fails, attribute it: introduced-by-this-PR or inherited — with the command you ran.
 - Stacked PR: merge order matters — the base PR merges first; say so in the report.
 
-See also: `review-commit` (local uncommitted/commit diff, same rule-reading spirit, no PR platform).
+See also: [commit.md](commit.md) — local diff, no PR platform.

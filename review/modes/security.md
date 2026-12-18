@@ -1,9 +1,4 @@
----
-name: security-review
-description: Forensic security review of a code change — the current working diff, a branch, or named files — for real, exploitable vulnerabilities, credential-safety first. Ranks findings by severity with a concrete exploit path and a fix, and never applies a fix or touches a secret without explicit confirmation. Use when the user asks to security-review a change, audit a diff/PR/branch for vulnerabilities, check for leaked secrets or injection/authz/SSRF issues, or says "is this safe to merge". Not a full-codebase pentest (scope it to a change) and not a license/style linter.
----
-
-# Security review
+# Mode: security — exploitable vulnerabilities + leaked secrets
 
 Review a **change** — not the whole repo — for vulnerabilities that a real attacker could exploit.
 The goal is **signal**: a short list of genuine, ranked, fixable findings, each with an exploit path,
@@ -36,16 +31,19 @@ vulnerability if an attacker can actually reach it with attacker-controlled inpu
 1. **Map the attack surface of the change** — what new input, endpoint, query, file path, command,
    deserialization, or privilege boundary does this diff introduce or touch? Note trust boundaries
    (user → server, service → service, tenant → tenant).
-2. **Hunt the vulnerability classes** in [REFERENCE.md](REFERENCE.md) against that surface —
-   injection, authz/IDOR, secrets, SSRF, unsafe deserialization, path traversal, XSS, crypto misuse,
-   race/TOCTOU, DoS, and dependency/supply-chain.
-3. **Verify each candidate before reporting it (guilty-until-proven-exploitable).** Trace the input
+2. **Scan for secrets** — if `gitleaks` is installed, run `gitleaks detect --no-banner --redact` on the
+   scope (`--log-opts` for a range); otherwise grep the diff for key/token/password/connection-string
+   shapes. Report file:line + kind only (`--redact` keeps values out of the output). Check each secret
+   lives in the right place: env / secret store, gitignored, never in code, logs, URLs or test reports.
+3. **Hunt the vulnerability classes** against that surface — injection (SQL/NoSQL/command/template),
+   authz/IDOR, secrets, SSRF, unsafe deserialization, path traversal, XSS, crypto misuse,
+   race/TOCTOU, DoS, and dependency/supply-chain (new or bumped packages).
+4. **Verify each candidate before reporting it (guilty-until-proven-exploitable).** Trace the input
    from an attacker-controlled source to the sink. If a framework, an upstream validator, an ORM
    parameterization, or an authz middleware already neutralizes it, **drop it** — a finding that
    isn't reachable or is already mitigated is noise, and noise gets the real ones ignored. Say what
    you checked.
-4. **Rank** each survivor **CRITICAL / HIGH / MEDIUM / LOW** by *exploitability × impact* (see
-   REFERENCE for the rubric). A theoretical issue behind three other controls is LOW; a reachable
+5. **Rank** each survivor **CRITICAL / HIGH / MEDIUM / LOW** by *exploitability × impact* . A theoretical issue behind three other controls is LOW; a reachable
    authz bypass is CRITICAL.
 
 ## Report
@@ -74,5 +72,4 @@ did **not** cover (out-of-scope files, runtime config you couldn't see).
 - **Assume authorized use.** This is defensive review of the user's own change. If asked to build an
   exploit for a system that isn't theirs, decline.
 - Scale to the ask: "quick check this diff" → one focused pass, high-confidence findings only;
-  "thorough audit before release" → every class in REFERENCE + the dependency surface, RISKY tier
-  included.
+  "thorough audit before release" → every class above + the dependency surface.

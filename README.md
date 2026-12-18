@@ -4,20 +4,40 @@ Six agent skills for [Claude Code](https://claude.com/claude-code).
 
 ## Skills
 
-### `grill-me-with-examples`
-Interviews you through a decision one branch at a time — but *shows* the options instead of only describing
-them. A fidelity ladder, cheapest first:
+Each skill is a **light router**: call it bare (`/review`) and it offers a menu of modes; call it with words or
+let it trigger from the conversation and it picks the mode itself. Only the chosen mode's file is loaded, so
+the always-loaded part stays small.
 
-1. **Plain terminal** — options with ✓/✕ pros/cons and a `(Recommended)` default (data-model, architecture,
-   naming, sequencing).
-2. **Illustrated terminal** — the same, plus an ASCII sketch / side-by-side / before-after in each option
-   (layout-ish or structural calls that need showing but not pixels).
-3. **Interactive web mockup** — a clickable Artifact in your project's real design tokens (look, spacing,
-   density, hover).
+### `grill-me`
+Interviews you through a plan or decision one branch at a time, with a recommended answer for each, until
+there is a shared understanding. Three fidelities, cheapest first:
 
-When the right fidelity is a toss-up it asks you (recommended tier pre-marked); when it's obvious it just
-proceeds. Before publishing a web mockup it self-checks fidelity — real tokens (extracted, not guessed), real
-data (not lorem), no CSP errors, controls that actually re-render — so you never decide on a mock that lies.
+1. **Plain** 💲 — options with ✓/✕ pros/cons and a `(Recommended)` default.
+2. **Illustrated** 💲 — the same, plus an ASCII sketch / side-by-side / before-after in each option.
+3. **Web mockup** 💰💰 — a clickable Artifact in your project's real design tokens. Costs many tokens, so it is
+   never started without saying so; it self-checks fidelity (real tokens, real data, no CSP errors) first.
+
+### `review`
+One entry point for reviewing, four modes:
+- **rules** — a PR / MR / diff against layered rules (global + project `.claude/rules` + linked), on GitHub or
+  Bitbucket; reviewer + a **fresh independent judge** for a real gate; proves every red is PR-introduced vs
+  pre-existing.
+- **commit** — a local commit or uncommitted change, before a PR.
+- **security** — exploitable vulnerabilities + leaked or misplaced secrets (gitleaks if installed), ranked with
+  an exploit path and a fix. Credential-safety first.
+- **judge** — fact-check claims or a conclusion with a fresh agent against primary sources.
+
+Always draft-and-hold: it never posts, merges or fixes without an explicit go.
+
+### `qa`
+One entry point for QA work, five modes:
+- **e2e-ui** — Playwright + TypeScript browser tests: page objects, fixtures, role-first locators, web-first
+  assertions with messages, no sleeps.
+- **e2e-api** — headless API tests with typed clients and **Zod** response contracts, polling for async work.
+- **design** — a risk-based test plan (ECP, BVA, state transitions, decision tables), lowest level that proves
+  each case, plus a self-review.
+- **bug** — a bug report a developer can act on without asking back.
+- **gallery** — a screenshots folder → one self-contained HTML gallery with a slideshow.
 
 ### `cleanup-scan`
 One cleanup entry point. It asks **what** to clean, then handles any of:
@@ -62,19 +82,6 @@ retracted) and routed to an owner. A `Plan` tab tracks status-by-track + who's-i
 links. Uses a vendored [`marked`](https://www.npmjs.com/package/marked) (run `npm i` in the skill dir after a
 clone). `worklog` drives it; it also works standalone.
 
-### `review-by-rules`
-Reviews a pull request / MR / diff against **layered rules** — the global floor (security · DRY · KISS · reuse ·
-no-hardcode) + the project's own `.claude/rules/*.md` + (optionally) a central rule-registry's common floor and
-`rule://` pointers. Scales to the task: a single lightweight reviewer for a quick look, or **reviewer + a fresh
-independent judger** for a real gate. It **proves every red is PR-introduced vs pre-existing**, and drafts a
-verdict it **never posts or merges without an explicit go**.
-
-### `security-review`
-A forensic **security** review of a code change — the working diff, a branch, or named files — for real,
-exploitable vulnerabilities, **credential-safety first**. Ranks findings by severity with a concrete exploit
-path and a fix, and **never applies a fix or touches a secret without confirmation**. Scoped to a change (not a
-full-codebase pentest), not a license/style linter.
-
 ## Install
 
 Clone and **symlink** the skills into `~/.claude/skills/` (recommended — a `git pull` then keeps them current,
@@ -83,7 +90,7 @@ and `worklog`'s SessionStart hook can auto-update):
 ```bash
 git clone https://github.com/renicsemenov/claude-code-skills.git
 cd claude-code-skills
-for s in grill-me-with-examples cleanup-scan worklog coverage-research-report review-by-rules security-review; do
+for s in grill-me review qa cleanup-scan worklog coverage-research-report; do
   ln -s "$PWD/$s" ~/.claude/skills/"$s"
 done
 chmod +x cleanup-scan/scripts/scan.sh
@@ -94,7 +101,7 @@ chmod +x cleanup-scan/scripts/scan.sh
 
 Restart Claude Code (or start a new session). The skills auto-register — Claude picks them up from their
 description when a matching request comes in. You can also invoke them directly, e.g. `/worklog`,
-`/cleanup-scan`, `/grill-me-with-examples`, `/review-by-rules`, `/security-review`.
+`/cleanup-scan`, `/grill-me`, `/review`, `/qa`.
 
 **`worklog` needs two one-time steps** (see `worklog/references/setup.md`): register the SessionStart nudge with
 `bash ~/.claude/skills/worklog/scripts/install-hook.sh`, then run `/worklog` once to self-configure your Jira
