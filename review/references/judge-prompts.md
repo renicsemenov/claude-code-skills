@@ -8,7 +8,7 @@ The reviewer finds; the judger independently verifies and reaches its own verdic
 
 - Resolve the layered rule set → `rules-resolution.md`. Paste the deduped checklist into both prompts.
 - Determine the PR's OWN delta range (stacked → `origin/<base>...origin/<head>`).
-- Decide mode (parallel fan-out vs sequential-planned) → SKILL.md.
+- Decide mode (parallel fan-out vs sequential-planned) → ../modes/rules.md.
 
 ## Reviewer prompt (template)
 

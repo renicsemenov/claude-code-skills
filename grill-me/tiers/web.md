@@ -1,58 +1,7 @@
----
-name: grill-me-with-examples
-description: Grill the user on decisions that benefit from visualizations + pros/cons, across a fidelity ladder — plain terminal (AskUserQuestion options with ✓/✕ pros/cons + a "(Recommended)" default), illustrated terminal (+ ASCII sketches / side-by-side / before-after), or an interactive web Artifact (faithful mockups in the project's real tokens). When the right fidelity is a toss-up, the agent offers the user an explicit choice (terminal-illustrated vs interactive web) with a recommended default; when it's obvious it just proceeds. Use when deciding data-model/architecture/naming/sequencing (terminal) or UI look/layout/spacing/clicks/hover ("show me" → web) and the user benefits from seeing options.
----
+# Tier 3 💰💰 — interactive web mockup
 
-# Grill me — with examples
-
-The sibling of the plain `grill-me` skill. Same relentless, one-branch-at-a-time interviewing
-and shared-understanding goal — but when a decision is **visual or experiential**, a written question
-under-serves it. People choose layout, spacing, density, and component treatments far better when they
-can *see and click* the options. So this skill resolves those branches with an **interactive Artifact**.
-
-Use it when: the user says "show me examples / variants / mockups", is picking between layouts or UI
-treatments, asks "how will it look", or any time the tradeoff is easier to judge with eyes than words.
-
-## The fidelity ladder — three tiers, cheapest first
-
-One skill, three fidelities. Match the tier to what the decision actually hinges on; don't pay for pixels
-when a sketch decides it, and don't cramp a look-and-feel call into ASCII.
-
-1. **Plain terminal** — `AskUserQuestion`, options + ✓/✕ pros/cons, `(Recommended)` first. For decisions
-   judgeable from words alone: data-model, architecture, governance, naming, sequencing.
-2. **Illustrated terminal** — same, but each option's `preview` carries a real **ASCII sketch**: a schema
-   shape, a layout box-diagram, a side-by-side, a before/after text block. The middle ground for
-   layout-ish or structural choices that need *showing* but not *pixels*. Still zero context-switch.
-3. **Interactive web Artifact** — a clickable mockup in the project's real tokens. For decisions that hinge
-   on **look / layout / spacing / density / hover / dropdowns / a real rendered comparison**, or when the
-   user says "show me / let me see it".
-
-### Step 0 — pick the fidelity (offer the choice when it's a toss-up)
-
-- **Obvious → just proceed.** Pure logic → tier 1/2 inline. User said "show me / render it / let me see"
-  → tier 3. Don't ask a question whose answer is already clear.
-- **Genuinely ambiguous (a layout/structure call that *could* go either way) → offer it.** One quick
-  `AskUserQuestion`: *"How do you want to decide this?"* with a **recommended** tier pre-marked so a
-  decisive user one-taps:
-  - `Illustrated in terminal (Recommended)` — ASCII options now, no context-switch. *(preview: a tiny
-    ASCII sketch of what that looks like)*
-  - `Interactive web mockup` — clickable, real tokens, feel the spacing/hover. *(preview: "opens a link")*
-  - `Just recommend + go` — take your pick, no picker. *(for when the user trusts the default)*
-- Respect the answer as a **standing preference** for this decision's follow-ups — don't re-ask each branch.
-- **Decisive fast-path (from the user's style):** always mark a `(Recommended)` default so the reply can be
-  a bare "go with X" or "no option selected · this seems good" → take the recommended one and continue.
-  Bundle tightly-coupled decisions into one call (≤4 questions); keep independent ones separate; stay terse.
-
-## Rules (inherited from grill-me)
-
-- Walk the decision tree **one branch at a time**; resolve dependencies in order.
-- For each decision, give your **recommended default** so the user can just confirm.
-- **Explore the codebase / read docs yourself** to answer anything you can — don't ask what you can find.
-- **Challenge assumptions**; flag anything risky or that fights the existing design system.
-- Separate **bug-fixes** (just apply them) from **real choices** (put those in the picker).
-- End with a **summary of decisions** and confirm before implementing.
-
-## The added move: make it visual
+Loaded only after tier 3 is picked (see ../SKILL.md). Costs many tokens: extracting tokens, writing a
+self-contained HTML page, publishing, and checking it.
 
 For decisions with a visual/UX tradeoff, don't ask in prose — **build one interactive Artifact** that
 covers the open decisions, then send the link and wait.
@@ -131,11 +80,7 @@ tradeoff, not just reads it.
 
 ## Workflow
 
-1. Interview to surface the decision tree; settle non-visual branches in text (grill-me style).
-2. For each visual/experiential branch, **pick the fidelity (Step 0)** — proceed if obvious, else offer the
-   terminal-vs-web choice with a recommended default.
-3. Tier 1/2 → ask inline with ASCII previews. Tier 3 → read the design tokens → load `artifact-design` →
-   build the picker → run the **prove-the-mock-is-real** self-check → publish → **send the link** and say
+1. Read the design tokens → load `artifact-design` → build the picker → run the **prove-the-mock-is-real** self-check → publish → **send the link** and say
    what to look at.
-4. Take the user's pick (and any freehand notes), confirm the full decision summary, THEN implement.
-5. Offer to iterate on the picker (same URL) if they want more/different variants.
+2. Take the user's pick (and any freehand notes), confirm the full decision summary, THEN implement.
+3. Offer to iterate on the picker (same URL) if they want more/different variants.
