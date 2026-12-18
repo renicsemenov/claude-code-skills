@@ -18,7 +18,7 @@ there is a shared understanding. Three fidelities, cheapest first:
    never started without saying so; it self-checks fidelity (real tokens, real data, no CSP errors) first.
 
 ### `review`
-One entry point for reviewing, four modes:
+One entry point for reviewing, five modes:
 - **rules** — a PR / MR / diff against layered rules (global + project `.claude/rules` + linked), on GitHub or
   Bitbucket; reviewer + a **fresh independent judge** for a real gate; proves every red is PR-introduced vs
   pre-existing.
@@ -26,6 +26,7 @@ One entry point for reviewing, four modes:
 - **security** — exploitable vulnerabilities + leaked or misplaced secrets (gitleaks if installed), ranked with
   an exploit path and a fix. Credential-safety first.
 - **judge** — fact-check claims or a conclusion with a fresh agent against primary sources.
+- **architecture** — read-only audit for "deep module" refactors that make code easier to test and change.
 
 Always draft-and-hold: it never posts, merges or fixes without an explicit go.
 
