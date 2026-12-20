@@ -64,7 +64,7 @@ if (wantJson) { console.log(JSON.stringify(d, null, 2)); process.exit(0); }
 // HTML renderer
 // =========================================================================
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
-function codeify(s) { return esc(s).replace(/\b([A-Z]{2,}-\d+|EP-\d+…\d+)\b/g, '<code>$1</code>'); }
+function codeify(s) { return esc(s).replace(/\b([A-Z]{2,}-\d+(?:…\d+)?)\b/g, '<code>$1</code>'); }
 
 function buildHtml(d) {
   const band = computeBand(d);
