@@ -68,7 +68,7 @@ existing operational keys).
   "memory_dir": "<path or blank>",
   "checkpoint_dir": "<path or blank>",
 
-  "data_root": "<~/work-projects/worklog-data>",
+  "data_root": "<~/work/worklog-data>",
   "jiraBase": "https://<acme.atlassian.net>/browse/",
   "report_sources": ["jira", "git", "gh"],
   "authorship_from": "<YYYY-MM-DD or blank>",
